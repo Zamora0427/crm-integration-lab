@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>CRM Integration Lab · Anthony Zamora</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="saturn.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="az" aria-hidden="true">AZ</span> Anthony Zamora</div>
+    <span class="offline">Offline simulator</span>
+    <button id="reset" class="plain"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v6h6 M3 11a9 9 0 1 1 2 7"/></svg> Reset</button>
+  </header>
+  <main>
+    <div class="hero">
+      <canvas aria-hidden="true" id="sky"></canvas>
+      <h1>CRM Integration Lab</h1>
+      <p>Follow a webhook from the first delivery to the final write.</p>
+    </div>
+    <noscript>Enable JavaScript to run this local simulation.</noscript>
+    <div class="health glass" id="health" role="group" aria-label="Sync health"></div>
+    <div class="toolbar">
+      <div class="clock"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span>Simulated time</span> <b id="time"></b></div>
+      <button id="advance"></button>
+      <button id="new" class="primary"><span aria-hidden="true">＋</span> Send webhook</button>
+    </div>
+    <p class="sr" role="status" id="message"></p>
+    <div class="bench">
+      <section class="inbox glass" id="inbox">
+        <div class="panel-head"><h2>Webhook inbox</h2><label><span class="sr">Filter deliveries</span><select id="filter">
+          <option value="">All events</option><option>Retry due</option><option>Synced</option><option>Duplicate</option><option>Blocked</option><option>Failed</option>
+        </select></label></div>
+        <div id="list"></div>
+      </section>
+      <section class="inspector glass" id="inspector" tabindex="-1">
+        <div class="panel-head"><h2>Event inspector</h2><a href="#inbox">Inbox ↓</a>
+          <button class="plain" id="replay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11V6h14l-3-3m3 3-3 3M21 13v5H7l3 3m-3-3 3-3"/></svg> Replay event</button>
+        </div>
+        <div id="identity"></div>
+        <div class="modes" role="group" aria-label="Inspector view">
+          <button aria-pressed="true">Field map</button>
+          <button aria-pressed="false">Payload</button>
+          <button aria-pressed="false">Contacts</button>
+        </div>
+        <div id="detail"></div>
+        <div id="attempts"></div>
+      </section>
+    </div>
+    <footer>Fictional contacts · Simulated responses · Data clears on reload</footer>
+  </main>
+  <dialog id="compose" aria-labelledby="compose-title">
+    <form id="sender">
+      <h2 id="compose-title">Send a test webhook</h2>
+      <p>Each send creates a fictional event. Replay an existing event in the inspector to test deduplication.</p>
+      <label>Source<select id="source"></select></label>
+      <label>Contact<select id="contact"></select></label>
+      <label>Delivery scenario<select id="fault"></select></label>
+      <div class="actions"><button type="button" id="cancel">Cancel</button><button class="primary">Send webhook</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
