@@ -88,6 +88,14 @@ until I approve the tested implementation.
 - Pick **Successful delivery** and update an existing contact from another source. A new event ID allows the update. The normalized email keeps the contact count steady.
 - **Reset** restores the seven original deliveries.
 
+## Edit a fictional delivery
+
+1. Open **Send webhook** and turn on **Edit sample payload and mapping**. Select HubSpot, event 1 and contact 7. The number creates an address under `example.test`. Choose **Search** and **Summit**. Preview the source payload.
+2. Map **Campaign** to the destination origin. Choose **Timeout after write** and send. Inspect the field map, advance the clock and check **Contacts**. The retry confirms the earlier write.
+3. Resend the same source and event number with the original source mapping. The simulator blocks the conflicting data. Change the event number to 2 and resend to update the same contact.
+
+The controls accept only numbered examples and preset values. The mapping applies to that delivery and its replays. Changing the simulated failure alone cannot bypass an existing receipt.
+
 ## How it works
 
 ```mermaid

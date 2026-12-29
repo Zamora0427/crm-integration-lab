@@ -32,10 +32,29 @@
     return {source, id, body, fault};
   }
 
-  function mapFields({source, body}) {
+  const origins = ['Webinar', 'Referral', 'Event', 'Trial', 'Demo', 'Search'];
+  const campaigns = ['Spring', 'Summit', 'Launch'];
+  function custom({source, event, contact, origin, campaign, mapping, fault}) {
+    const number = n => Number.isInteger(n) && n >= 1 && n <= 999;
+    if (!number(event) || !number(contact) || !origins.includes(origin) ||
+        !campaigns.includes(campaign) || !['native', 'campaign'].includes(mapping)) {
+      throw new Error('Use sample numbers 1–999 and the listed fields.');
+    }
+    const input = fixture(source, 'test-' + event, (contact - 1) % samples.length, fault);
+    const row = Object.values(input.body)[0];
+    row[layouts[source][0]] = fault === 'invalid' ? '' : 'sample' + contact + '@example.test';
+    row[layouts[source][3]] = origin;
+    row.campaign = campaign;
+    return {...input, mapping};
+  }
+
+  function mapFields({source, body, mapping = 'native'}) {
+    if (!['native', 'campaign'].includes(mapping)) throw new Error('Unknown field map');
     const item = source === 'HubSpot' ? body?.properties :
       source === 'Salesforce' ? body?.record : body?.contact;
-    const pairs = layouts[source].map((key, i) => {
+    const keys = [...layouts[source]];
+    if (mapping === 'campaign') keys[3] = 'campaign';
+    const pairs = keys.map((key, i) => {
       const raw = item?.[key];
       const clean = typeof raw === 'string' ? raw.trim() : '';
       return {key, column: columns[i], value: i === 0 ? clean.toLowerCase() : clean};
@@ -86,12 +105,12 @@
       }
     }
     function receive(input) {
-      const {source, id, body, fault = 'ok'} = structuredClone(input);
+      const {source, id, body, fault = 'ok', mapping = 'native'} = structuredClone(input);
       if (!Object.hasOwn(layouts, source) || !Object.hasOwn(faults, fault) ||
           typeof id !== 'string' || !id.trim()) throw new Error('Invalid envelope');
       const key = JSON.stringify([source, id]);
-      const mapped = mapFields({source, body});
-      const event = {...mapped, source, id, body, key, fault, number: ++sequence,
+      const mapped = mapFields({source, body, mapping});
+      const event = {...mapped, source, id, body, key, fault, mapping, number: ++sequence,
         due: null, at: clock, trace: [], reason: ''};
       events.unshift(event);
       const original = seen.get(key);
@@ -135,7 +154,8 @@
       return receive(fixture(source, 'lab-' + ordinal, ordinal % samples.length, fault, '+' + ordinal));
     }
     function replay(event) {
-      return receive({source: event.source, id: event.id, body: event.body, fault: event.fault});
+      const {source, id, body, fault, mapping} = event;
+      return receive({source, id, body, fault, mapping});
     }
     function health() {
       const count = status => events.filter(e => e.status === status).length;
@@ -159,7 +179,7 @@
     sim.receive(fixture('GoHighLevel', 'gh-107', 5, 'lost'));
     return sim;
   }
-  const api = {lab, example, layouts, faults, fixture, mapFields};
+  const api = {lab, example, layouts, faults, fixture, mapFields, custom, origins, campaigns};
   if (typeof module !== 'undefined') module.exports = api;
   else root.Integration = api;
 })(globalThis);

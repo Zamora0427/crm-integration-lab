@@ -57,10 +57,26 @@
   <dialog id="compose" aria-labelledby="compose-title">
     <form id="sender">
       <h2 id="compose-title">Send a test webhook</h2>
-      <p>Each send creates a fictional event. Replay an existing event in the inspector to test deduplication.</p>
-      <label>Source<select id="source"></select></label>
-      <label>Contact<select id="contact"></select></label>
-      <label>Delivery scenario<select id="fault"></select></label>
+      <p>Fictional data only. Nothing leaves this tab.</p>
+      <div class="pair">
+        <label>Source<select id="source"></select></label>
+        <label>Delivery scenario<select id="fault"></select></label>
+      </div>
+      <label id="quick">Contact<select id="contact"></select></label>
+      <label class="edit-switch"><input type="checkbox" id="custom"> Edit sample payload and mapping</label>
+      <fieldset id="editor" hidden disabled>
+        <legend>Fictional event</legend>
+        <div class="pair">
+          <label>Event number<input id="eventNumber" type="number" min="1" max="999" value="1" required></label>
+          <label>Contact number<input id="sampleNumber" type="number" min="1" max="999" value="7" required></label>
+          <label>Original source<select id="origin"></select></label>
+          <label>Campaign<select id="campaign"></select></label>
+        </div>
+        <label>Map to destination origin<select id="mapping"><option value="native">Original source</option><option value="campaign">Campaign</option></select></label>
+        <output id="mapPreview"></output>
+        <details><summary>Preview payload</summary><pre id="rawPreview"></pre></details>
+        <p>Reuse an event number to test a replay. Change the number to update an existing contact.</p>
+      </fieldset>
       <div class="actions"><button type="button" id="cancel">Cancel</button><button class="primary">Send webhook</button></div>
     </form>
   </dialog>

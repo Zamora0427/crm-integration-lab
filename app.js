@@ -107,21 +107,46 @@ function select(event) {
 
 for (const name of Object.keys(Integration.layouts)) byId('source').add(new Option(name, name));
 for (const [value, label] of Object.entries(Integration.faults)) byId('fault').add(new Option(label, value));
-byId('fault').onchange = () => {
-  byId('contact').disabled = byId('fault').value === 'invalid';
+for (const value of Integration.origins) byId('origin').add(new Option(value, value));
+for (const value of Integration.campaigns) byId('campaign').add(new Option(value, value));
+function sampleInput() {
+  return Integration.custom({
+    source: byId('source').value, event: byId('eventNumber').valueAsNumber,
+    contact: byId('sampleNumber').valueAsNumber, origin: byId('origin').value,
+    campaign: byId('campaign').value, mapping: byId('mapping').value, fault: byId('fault').value
+  });
+}
+function preview() {
+  const edit = byId('custom').checked;
+  byId('editor').hidden = byId('editor').disabled = !edit;
+  byId('quick').hidden = edit;
+  byId('contact').disabled = edit || byId('fault').value === 'invalid';
   if (byId('contact').disabled) byId('contact').value = '';
-};
+  if (!edit) return;
+  try {
+    const {source, id, body, mapping} = sampleInput();
+    const origin = Integration.mapFields({source, body, mapping}).pairs[3];
+    byId('mapPreview').textContent = id + ' · ' + origin.key + ' → origin · ' + origin.value;
+    byId('rawPreview').textContent = JSON.stringify({source, id, body}, null, 2);
+  } catch (error) {
+    byId('mapPreview').textContent = error.message;
+    byId('rawPreview').textContent = '';
+  }
+}
+byId('sender').oninput = byId('sender').onchange = preview;
 byId('new').onclick = () => {
   byId('contact').replaceChildren(new Option('New fictional contact', ''));
   for (const email of sim.contacts.keys()) byId('contact').add(new Option('Update ' + email, email));
-  byId('fault').onchange();
+  preview();
   byId('compose').showModal();
 };
 byId('cancel').onclick = () => byId('compose').close();
 byId('sender').onsubmit = event => {
   event.preventDefault();
+  const selected = byId('custom').checked ? sim.receive(sampleInput()) :
+    sim.send(byId('source').value, byId('fault').value, byId('contact').value);
   byId('compose').close();
-  select(sim.send(byId('source').value, byId('fault').value, byId('contact').value));
+  select(selected);
 };
 filter.onchange = () => {
   active = sim.events.find(matches) || active;

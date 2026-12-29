@@ -118,7 +118,20 @@ ol { list-style: none; padding: 0; margin: 12px 0 0 }
 li { font-size: 14px; padding: 4px 0; display: flex; align-items: baseline }
 time { display: inline-block; font: 13px var(--mono); min-width: 66px; opacity: .9 }
 footer { text-align: center; padding: 25px 0 }
-dialog { background: #222224; color: var(--ivory); border: 1px solid #ffffff32; border-radius: 16px; padding: 24px; width: min(420px,94%) }
+dialog { background: #222224; color: var(--ivory); border: 1px solid #ffffff32; border-radius: 16px; padding: 22px; width: min(552px,94%); max-height: 92dvh; overflow: auto }
+dialog [hidden] { display: none }
+dialog .pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 14px }
+dialog .pair label, dialog #editor label { margin: 10px 0 4px; min-width: 0 }
+dialog select, dialog input[type=number] { width: 100%; min-width: 0 }
+dialog input[type=number] { font: inherit; background: #17171a; color: var(--ivory); padding: 10px; border: 1px solid #ffffff40; border-radius: 8px }
+dialog label.edit-switch { display: flex; align-items: center; color: #f2c67d; cursor: pointer }
+#custom { accent-color: #f2c67d; width: 18px; height: 18px; flex-shrink: 0 }
+#editor { min-width: 0; margin: 0; padding: 10px 14px 14px; border: 1px solid #ffffff30; border-radius: 12px; background: #14141666 }
+#editor legend, #editor summary { color: #f2c67d }
+#editor summary { cursor: pointer; padding-block: 7px }
+#mapPreview { display: block; margin-top: 14px; color: #92dfc2; overflow-wrap: anywhere }
+#rawPreview { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px }
+@media(max-width:540px) { dialog .pair { grid-template-columns: 100% } dialog#compose { padding: 16px } }
 dialog::backdrop { background: #09090bba; backdrop-filter: blur(5px) }
 dialog label { display: grid; gap: 6px; margin: 18px 0 }
 dialog p, #detail p { color: var(--quiet); margin-top: 10px; font-size: 14px }
@@ -184,4 +197,15 @@ dialog select { font-size: 16px; min-height: 44px }
   .badge { font-size: 12px; gap: 5px }
   .event { padding-inline: 5px }
   .sender { font-size: 14px }
+}
+
+/* Keep actions reachable while inspecting a long payload on a small screen. */
+#sender .actions { position: sticky; bottom: -22px; padding: 12px 0; background: #222224; border-top: 1px solid #ffffff22; margin-top: 12px }
+#compose { scroll-padding-bottom: 88px; overscroll-behavior: contain }
+@media(max-width:540px) {
+  #sender .actions { bottom: -16px; justify-content: space-between; gap: 6px }
+  #sender .actions button { min-height: 44px; font-size: 14px; padding-inline: 10px }
+  #editor .pair { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 12px }
+  #editor .pair label { font-size: 13px; align-content: end }
+  #editor .pair select { padding-inline: 5px; font-size: 14px }
 }

@@ -2,6 +2,43 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {lab, fixture, layouts, example} = require('./engine.js');
+const {custom} = require('./engine.js');
+const edit = {source:'HubSpot', event:1, contact:7, origin:'Search', campaign:'Summit',
+  mapping:'campaign', fault:'lost'};
+test('custom payloads retain their mapping through retry and replay on every source', () => {
+  for (const source of Object.keys(layouts)) {
+    const sim=lab();
+    const first=sim.receive(custom({...edit,source}));
+    assert.equal(first.pairs[3].key,'campaign');
+    assert.equal(first.data.origin,'Summit');
+    assert.equal(first.data.email,'sample7@example.test');
+    assert.equal(first.status,'Retry due');
+    sim.advance();
+    assert.equal(first.status,'Synced');
+    assert.equal(sim.replay(first).status,'Duplicate');
+    assert.equal(sim.health().writes,1);
+    const change={...edit,source,mapping:'native',fault:'ok'};
+    assert.equal(sim.receive(custom(change)).status,'Blocked');
+    sim.receive(custom({...change,event:2}));
+    assert.equal(sim.contacts.get(first.data.email).origin,'Search');
+    assert.equal(sim.health().contacts,1);
+    assert.equal(sim.health().writes,2);
+  }
+});
+test('sample controls reject arbitrary data, unsafe IDs and unlisted mapping options', () => {
+  for(const patch of [{event:0},{event:1000},{contact:1.1},{contact:'7'}, {source:'other'},
+    {origin:'user@example.test'}, {campaign:'unlisted'}, {mapping:'__proto__'}, {fault:'other'}]) {
+    assert.throws(()=>custom({...edit,...patch}));
+  }
+});
+test('same ID across sources stays independent and exhausted retries never write',()=>{
+  const sim=lab();
+  sim.receive(custom({...edit,fault:'outage'}));
+  sim.receive(custom({...edit,source:'Salesforce',fault:'invalid'}));
+  sim.advance();sim.advance();
+  assert.deepEqual(sim.events.map(e=>e.status),['Blocked','Failed']);
+  assert.equal(sim.health().writes,0);
+});
 
 for (const source of Object.keys(layouts)) {
   test(source + ' maps its own field names into a shared contact', () => {
