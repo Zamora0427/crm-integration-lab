@@ -48,8 +48,8 @@ flowchart LR
 
 Run `node --test engine.test.js` with Node.js 20 or newer. The tests cover all three mappings, replay, conflict, stale writes, validation, retry timing, lost responses and count reconciliation. No packages are required.
 
-## Scope and authorship
+## Project scope
 
 This is an independent portfolio exercise with fictional records and simplified Salesforce, HubSpot and GoHighLevel payloads. Responses, receipts and time are simulated in memory. Reloading clears all changes. An actual integration would need authenticated webhooks, persistent transactional storage, provider-specific retry rules and an identity policy for shared email addresses.
 
-Anthony Zamora directed the project. OpenAI Codex generated the implementation, tests and documentation and ran local browser checks. The examples demonstrate the simulator’s behavior and make no claims about client outcomes.
+This project is inspired by real-world CRM integration challenges, including lost responses, duplicate records and failed webhook deliveries. The examples demonstrate the simulator’s behavior and make no claims about client outcomes.
