@@ -7,6 +7,7 @@
   <title>CRM Integration Lab · Anthony Zamora</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tour.css">
   <script defer src="saturn.js"></script>
   <script defer src="engine.js"></script>
   <script defer src="app.js"></script>
@@ -23,7 +24,15 @@
       <h1>CRM Integration Lab</h1>
       <p>Follow a webhook from the first delivery to the final write.</p>
     </div>
-    <noscript>Enable JavaScript to run this local simulation.</noscript>
+    <details class="az-guide">
+    <summary><span>Quick tour</span><span>Can a retry create a duplicate?</span></summary>
+    <ol>
+      <li><a href="#inbox">1. Inspect the timeout</a>Select GoHighLevel · gh-107. In Contacts, Eli is already one of three records.</li>
+      <li><a href="#advance">2. Advance the clock</a>Choose Advance 2s. Two deliveries retry. Only Salesforce needs a new write.</li>
+      <li><a href="#inspector">3. Check the receipt</a>Open Contacts again. Four contacts and four writes confirm that the retry kept Eli’s original record.</li>
+    </ol>
+  </details>
+  <noscript>Enable JavaScript to run this local simulation.</noscript>
     <div class="health glass" id="health" role="group" aria-label="Sync health"></div>
     <div class="toolbar">
       <div class="clock"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span>Simulated time</span> <b id="time"></b></div>

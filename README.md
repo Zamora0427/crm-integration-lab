@@ -2,6 +2,10 @@
 
 A CRM saves a contact but its response never arrives. Should the sender try again? This offline simulator shows how to retry without writing a second contact.
 
+![AZ · Business Automation Playbooks · CRM Integration Lab](banner.svg)
+
+**[Download Interactive Demo](https://github.com/Zamora0427/crm-integration-lab/raw/refs/heads/main/demo.zip)** · Unzip and open `crm-integration-lab.html`. Choose **Quick tour** to jump to each control. The sample runs locally with fictional data.
+
 **[Download the lab](https://github.com/Zamora0427/crm-integration-lab/archive/refs/heads/main.zip)** · Extract the ZIP and open `index.html` in a modern browser. No installation, credentials or network required.
 
 ![Desktop simulator with markers on the selected GoHighLevel delivery, the virtual clock and its queued retry](preview.jpg)
@@ -126,3 +130,12 @@ Run `node --test engine.test.js` with Node.js 20 or newer. The tests cover all t
 This is an independent portfolio exercise with fictional records and simplified Salesforce, HubSpot and GoHighLevel payloads. Responses, receipts and time are simulated in memory. Reloading clears all changes. An actual integration would need authenticated webhooks, persistent transactional storage, provider-specific retry rules and an identity policy for shared email addresses.
 
 This example is inspired by real-world CRM integration challenges, including lost responses, duplicate records and failed webhook deliveries. The examples demonstrate the simulator’s behavior and make no claims about client outcomes.
+
+## Check the download
+
+In the full project folder, run `python -m unittest -v test_demo` with Python 3.10 or newer. It compares the single-file demo with the source and checks the tour links. After editing the included files, run `python test_demo.py --build` to refresh the ZIP. No dependencies or network connection are needed.
+
+## Related playbooks
+
+- [Follow the duplicate through ownership rules](https://github.com/Zamora0427/crm-lead-routing-engine) · CRM Lead Routing
+- [See how a clean lead changes deal stage](https://github.com/Zamora0427/revops-automation-lab) · RevOps Automation Lab
